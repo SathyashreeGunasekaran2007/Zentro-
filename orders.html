@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | Zentro</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            color: white;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #111827;
+            box-shadow: 0 5px 25px rgba(0,0,0,.25);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #00c2ff;
+            text-decoration: none;
+        }
+
+        .back-link {
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+
+        .back-link:hover {
+            color: #00c2ff;
+        }
+
+        .orders-container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .orders-container h1 {
+            color: #00c2ff;
+            margin-bottom: 10px;
+        }
+
+        .orders-container p {
+            color: #cbd5e1;
+        }
+
+        #orders-list {
+            margin-top: 30px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            background: #1e293b;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+                .order-card {
+            background: #1e293b;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #00c2ff;
+        }
+
+        .order-card h2 {
+            color: #00c2ff;
+            margin-bottom: 15px;
+        }
+
+        .order-card p {
+            margin-bottom: 10px;
+        }
+
+        .order-card h3 {
+            margin-top: 15px;
+        }
+
+        .order-card ul {
+            padding-left: 25px;
+            margin-top: 10px;
+        }
+
+        .order-card li {
+            margin-bottom: 8px;
+        }
+
+        @media(max-width: 768px) {
+            nav {
+                padding: 20px;
+            }
+
+            .orders-container {
+                margin: 25px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="home.html" class="logo">🛒 Zentro</a>
+        <a href="home.html" class="back-link">← Back to Shopping</a>
+    </nav>
+
+    <main class="orders-container">
+        <h1>My Order History</h1>
+        <p>View your previous orders and their details.</p>
+
+        <section id="orders-list" aria-live="polite">
+        </section>
+    </main>
+
+    <script src="storage.js"></script>
+
+<script>
+    const ordersList = document.getElementById("orders-list");
+
+    // Read order history safely
+    const storedOrders = safeParseStorage("orderHistory");
+
+    // Ignore invalid order records
+    const orders = storedOrders.filter(order =>
+        order &&
+        typeof order === "object" &&
+        !Array.isArray(order)
+    );
+
+    // Show empty state
+    if (orders.length === 0) {
+        const emptyMessage = document.createElement("div");
+
+        emptyMessage.className = "empty-state";
+        emptyMessage.textContent = "No orders yet";
+
+        ordersList.appendChild(emptyMessage);
+
+    } else {
+
+        // Display orders in stored order (newest first)
+        orders.forEach(order => {
+
+            const orderCard = document.createElement("div");
+            orderCard.className = "order-card";
+
+            const orderHeading = document.createElement("h2");
+            orderHeading.textContent =
+                "Order ID: " + (order.id ?? "Unavailable");
+
+            const customer = document.createElement("p");
+            customer.textContent =
+                "Customer: " + (order.customerName ?? "Unavailable");
+
+            const date = document.createElement("p");
+            const orderDate = new Date(order.date);
+
+            date.textContent = "Date: " +
+                (order.date && !isNaN(orderDate.getTime())
+                    ? orderDate.toLocaleString("en-IN")
+                    : "Unavailable");
+
+            const itemsHeading = document.createElement("h3");
+            itemsHeading.textContent = "Items:";
+
+            const itemsList = document.createElement("ul");
+
+            // Display order items safely
+            const items = Array.isArray(order.items) ? order.items : [];
+
+            items.forEach(item => {
+
+                if (!item || typeof item !== "object") {
+                    return;
+                }
+
+                const itemElement = document.createElement("li");
+
+                itemElement.textContent =
+                    (item.name ?? "Unknown item") +
+                    " (Quantity: " + (item.quantity ?? 0) +
+                    ") - \u20B9" + (item.price ?? 0);
+
+                itemsList.appendChild(itemElement);
+            });
+
+            const total = document.createElement("h3");
+            total.textContent =
+                "Total: \u20B9" + (order.total ?? 0);
+
+            orderCard.appendChild(orderHeading);
+            orderCard.appendChild(customer);
+            orderCard.appendChild(date);
+            orderCard.appendChild(itemsHeading);
+            orderCard.appendChild(itemsList);
+            orderCard.appendChild(total);
+
+            ordersList.appendChild(orderCard);
+        });
+    }
+</script>
+
+</body>
+</html>
