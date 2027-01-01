@@ -367,79 +367,32 @@ DEFAULT_PAYMENT_METHOD;
 
 }
 
-
-
 function placeOrder(){
 
-    const customerName =
-        document.getElementById("name").value.trim();
+let customerName =
+document.getElementById("name").value;
 
-    // Preserve existing customer and payment behaviour
-    safeSetStorage("customerName", customerName);
+safeSetStorage(
+"customerName",
+customerName
+);
 
-    safeSetStorage(
-        "lastPaymentMethod",
-        getSelectedPaymentMethod()
-    );
+safeSetStorage(
+"lastPaymentMethod",
+getSelectedPaymentMethod()
+);
 
-    // Read cart safely
-    const cart = safeParseStorage("cart");
+safeSetStorage(
+"lastOrder",
+safeGetStorage("cart")
+);
 
-    // Preserve existing checkout behaviour for an empty cart
-    if(cart.length === 0){
-        safeSetStorage("lastOrder", JSON.stringify(cart));
-        safeRemoveStorage("cart");
-        window.location.href = "success.html";
-        return;
-    }
+safeRemoveStorage("cart");
 
-    // Calculate total amount
-    const total = cart.reduce((sum, item) => {
-        return sum + (Number(item.price) * Number(item.quantity));
-    }, 0);
+window.location.href =
+"success.html";
 
-    // Generate unique order ID
-    const orderId = "ZT" + Date.now();
-
-    // Create order record
-    const newOrder = {
-        id: orderId,
-        date: new Date().toISOString(),
-        customerName: customerName,
-        items: cart,
-        total: total
-    };
-
-    // Read previous order history
-    const orderHistory =
-        safeParseStorage("orderHistory");
-
-    // Add newest order first
-    orderHistory.unshift(newOrder);
-
-    // Save order history when storage is available
-    safeSetStorage(
-        "orderHistory",
-        JSON.stringify(orderHistory)
-    );
-
-    // Preserve existing success page data
-    safeSetStorage(
-        "lastOrder",
-        JSON.stringify(cart)
-    );
-
-    safeSetStorage(
-        "lastOrderId",
-        orderId
-    );
-
-    // Clear cart and navigate
-    safeRemoveStorage("cart");
-
-    window.location.href = "success.html";
 }
-
 
 </script>
 </body>
