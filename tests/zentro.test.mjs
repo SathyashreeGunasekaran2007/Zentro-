@@ -1900,3 +1900,115 @@ test("issue #68: invalid saved preference defaults to grid", () => {
   );
   assert.equal(localStorage.getItem("zentroViewMode"), "grid");
 });
+// Issue #38: Local order history
+
+test("orders.html: displays multiple orders with details", () => {
+    const orderHistory = [
+        {
+            id: "ZT2002",
+            date: "2026-12-31T10:00:00.000Z",
+            customerName: "Priya",
+            items: [
+                { name: "Headphones", price: 1500, quantity: 2 }
+            ],
+            total: 3000
+        },
+        {
+            id: "ZT2001",
+            date: "2026-12-30T10:00:00.000Z",
+            customerName: "Ravi",
+            items: [
+                { name: "Mobile", price: 12000, quantity: 1 }
+            ],
+            total: 12000
+        }
+    ];
+
+    const { document } = loadHtmlApp("orders.html", {
+        orderHistory: JSON.stringify(orderHistory)
+    });
+
+    const ordersList = document.getElementById("orders-list");
+
+    assert.equal(ordersList._children.length, 2);
+
+    assert.match(ordersList.textContent, /ZT2002/);
+    assert.match(ordersList.textContent, /ZT2001/);
+    assert.match(ordersList.textContent, /Priya/);
+    assert.match(ordersList.textContent, /Headphones/);
+    assert.match(ordersList.textContent, /3000/);
+    assert.match(ordersList.textContent, /Mobile/);
+    assert.match(ordersList.textContent, /12000/);
+});
+
+test("orders.html: displays newest order first", () => {
+    const orderHistory = [
+        {
+            id: "ZT2002",
+            customerName: "Priya",
+            items: [],
+            total: 3000
+        },
+        {
+            id: "ZT2001",
+            customerName: "Ravi",
+            items: [],
+            total: 12000
+        }
+    ];
+
+    const { document } = loadHtmlApp("orders.html", {
+        orderHistory: JSON.stringify(orderHistory)
+    });
+
+    const ordersList = document.getElementById("orders-list");
+
+    assert.equal(ordersList._children.length, 2);
+    assert.match(ordersList._children[0].textContent, /ZT2002/);
+    assert.match(ordersList._children[1].textContent, /ZT2001/);
+});
+
+test("orders.html: displays empty state when order history is empty", () => {
+    const { document } = loadHtmlApp("orders.html", {
+        orderHistory: JSON.stringify([])
+    });
+
+    const ordersList = document.getElementById("orders-list");
+
+    assert.equal(ordersList._children.length, 1);
+    assert.equal(ordersList._children[0].textContent, "No orders yet");
+});
+
+test("orders.html: handles malformed order records and items safely", () => {
+    const orderHistory = [
+        null,
+        "invalid order",
+        {
+            id: "ZT3001",
+            customerName: "Test User",
+            date: "invalid-date",
+            items: [
+                null,
+                "invalid item",
+                {
+                    name: "Keyboard",
+                    price: 800,
+                    quantity: 1
+                }
+            ],
+            total: 800
+        }
+    ];
+
+    const { document } = loadHtmlApp("orders.html", {
+        orderHistory: JSON.stringify(orderHistory)
+    });
+
+    const ordersList = document.getElementById("orders-list");
+
+    assert.equal(ordersList._children.length, 1);
+    assert.match(ordersList.textContent, /ZT3001/);
+    assert.match(ordersList.textContent, /Keyboard/);
+    assert.match(ordersList.textContent, /800/);
+    assert.doesNotMatch(ordersList.textContent, /invalid item/);
+});

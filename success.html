@@ -176,16 +176,6 @@ Continue Shopping
 </main>
 <script>
 
-const orderId =
-"ZT" + Math.floor(Math.random() * 100000);
-
-document.getElementById("order-id")
-.innerText =
-"Order ID: " + orderId;
-
-</script>
-<script>
-
 // customerName comes from localStorage: guard against SecurityError and
 // never render "null" or a blank name.
 let customerName = "";
@@ -208,7 +198,13 @@ customerName +
 </script>
 <script src="storage.js"></script>
 <script>
+const orderId = safeGetStorage("lastOrderId", "") ||
+    "ZT" + Math.floor(Math.random() * 100000);
 
+const orderIdElement = document.getElementById("order-id");
+
+orderIdElement.textContent = "Order ID: " + orderId;
+orderIdElement.innerText = "Order ID: " + orderId;
 let order = safeParseStorage("lastOrder");
 
 

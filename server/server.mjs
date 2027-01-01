@@ -114,12 +114,12 @@ const CONTENT_TYPES = {
 };
 
 // Only these files and folders are public. Everything else in the repository
-// (package.json, tests/, scripts/, server/, .git/, ...) is never served.
 const PUBLIC_FILES = new Set([
   "index.html",
   "home.html",
   "checkout.html",
   "success.html",
+  "orders.html",
   "style.css",
   "script.js",
   "storage.js",
